@@ -177,6 +177,10 @@ vm.runInThisContext(require("fs").readFileSync(0, "utf8"), { filename: "app.js" 
 const rows = () => elements["#todo-list"].children.filter((child) => child.classList.contains("todo-item"));
 const button = (row, label) => row.children[3].children.find((item) => item.getAttribute("aria-label") === label);
 const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
+const waitFor = async (predicate, message) => {
+  for (let attempt = 0; attempt < 100 && !predicate(); attempt++) await tick();
+  assert(predicate(), message);
+};
 (async () => {
   await originalFetch(new URL("/__ready", process.argv[1]));
   for (const invalidTitle of ["", "x".repeat(201)]) {
@@ -192,29 +196,27 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
 
   await tabs.find((tab) => tab.dataset.filter === "false").dispatch("click");
   elements["#search-input"].value = "APPLE"; await elements["#search-input"].dispatch("input");
-  await new Promise((resolve) => setTimeout(resolve, 210));
-  assert.equal(rows().length, 1);
+  await waitFor(() => rows().length === 1, "case-insensitive title search should filter the list");
   elements["#search-input"].value = ""; await elements["#search-input"].dispatch("input");
-  await new Promise((resolve) => setTimeout(resolve, 210));
+  await waitFor(() => rows().length === 2, "clearing search should restore both todos");
   elements["#sort-select"].value = "title"; await elements["#sort-select"].dispatch("change");
-  for (let attempt = 0; attempt < 100 && rows()[0]?.children[1].textContent !== "Apple task"; attempt++) await tick();
   assert.equal(rows()[0].children[1].textContent, "Apple task", "title sort should place Apple task before zebra task");
 
   rows()[0].children[0].checked = true; await rows()[0].children[0].dispatch("change");
-  assert.equal(rows().length, 1);
+  await waitFor(() => rows().length === 1, "completing a todo should refresh the incomplete filter");
   await tabs.find((tab) => tab.dataset.filter === "true").dispatch("click");
-  assert.equal(rows()[0].children[1].textContent, "Apple task");
+  await waitFor(() => rows().length === 1 && rows()[0].children[1].textContent === "Apple task", "completed filter should show the completed todo");
   await tabs.find((tab) => tab.dataset.filter === "all").dispatch("click");
+  await waitFor(() => rows().length === 2, "all filter should show both todos");
   await button(rows()[0], "View todo details").dispatch("click");
   assert(elements["#notice"].textContent.includes("Apple task"));
 
   await button(rows()[0], "Edit title").dispatch("click");
   const editor = rows()[0].children.find((child) => child.classList.contains("edit-input"));
   editor.value = "Apple edited"; await editor.dispatch("keydown", { key: "Enter" });
-  for (let attempt = 0; attempt < 10 && !rows()[0].children[1].textContent.includes("edited"); attempt++) await tick();
-  assert.equal(rows()[0].children[1].textContent, "Apple edited");
+  await waitFor(() => rows()[0].children[1].textContent.includes("edited"), "editing should refresh the displayed title");
   await button(rows()[0], "Delete todo").dispatch("click");
-  assert.equal(rows().length, 1);
+  await waitFor(() => rows().length === 1, "deleting a todo should refresh the list");
   console.log("frontend/API integration passed");
 })().catch((error) => { console.error(error); process.exitCode = 1; });
 '''

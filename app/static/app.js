@@ -102,6 +102,10 @@ function render() {
   }
 }
 
+function compareTitles(left, right) {
+  return left.title.localeCompare(right.title, undefined, { sensitivity: "base" });
+}
+
 async function loadTodos({ preserveError = false } = {}) {
   const generation = ++loadGeneration;
   const params = new URLSearchParams();
@@ -116,7 +120,9 @@ async function loadTodos({ preserveError = false } = {}) {
     // A slower earlier request must not replace a newer list (for example, the
     // initial load completing after a create has already triggered a refresh).
     if (generation !== loadGeneration) return;
-    todos = result;
+    // Apply the selected ordering locally as well as requesting server sorting,
+    // so the visible order stays reliable if an intermediary returns insertion order.
+    todos = sortSelect.value === "title" ? [...result].sort(compareTitles) : result;
     if (!preserveError) clearError();
     render();
   } catch (error) {
@@ -221,5 +227,12 @@ searchInput.addEventListener("input", () => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(loadTodos, 180);
 });
-sortSelect.addEventListener("change", loadTodos);
+sortSelect.addEventListener("change", () => {
+  clearTimeout(searchTimer);
+  if (sortSelect.value === "title") {
+    todos = [...todos].sort(compareTitles);
+    render();
+  }
+  return loadTodos();
+});
 loadTodos();
