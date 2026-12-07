@@ -167,7 +167,6 @@ function beginEdit(row, todo) {
   const input = document.createElement("input");
   input.className = "edit-input";
   input.value = todo.title;
-  input.maxLength = 200;
   input.minLength = 1;
   input.setAttribute("aria-label", `Edit title for todo ${todo.id}`);
   title.replaceWith(input);
@@ -175,7 +174,7 @@ function beginEdit(row, todo) {
   input.select();
   const save = async () => {
     const nextTitle = input.value.trim();
-    if (!nextTitle || nextTitle.length > 200) {
+    if (!nextTitle || [...nextTitle].length > 200) {
       showError("Todo titles must be between 1 and 200 characters.");
       input.focus();
       return;
@@ -192,7 +191,7 @@ function beginEdit(row, todo) {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const title = titleInput.value.trim();
-  if (!title || title.length > 200) {
+  if (!title || [...title].length > 200) {
     showError("Please enter a todo title between 1 and 200 characters.");
     titleInput.focus();
     return;

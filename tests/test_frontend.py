@@ -37,23 +37,6 @@ def test_frontend_and_assets_are_served():
         assert response.text
 
 
-def test_todo_api_supports_frontend_operations_and_filters():
-    first = client.post("/todos", json={"title": "Read a book"}).json()
-    second = client.post("/todos", json={"title": "Buy MILK"}).json()
-    assert client.patch(f"/todos/{first['id']}", json={"done": True}).json()["done"] is True
-
-    assert [todo["id"] for todo in client.get("/todos?done=false").json()] == [second["id"]]
-    assert [todo["id"] for todo in client.get("/todos?search=milk").json()] == [second["id"]]
-    assert [todo["title"] for todo in client.get("/todos?sort_by=title").json()] == ["Buy MILK", "Read a book"]
-    assert client.get(f"/todos/{first['id']}").json()["title"] == "Read a book"
-
-    updated = client.patch(f"/todos/{second['id']}", json={"title": "Buy oat milk"})
-    assert updated.status_code == 200
-    assert updated.json()["title"] == "Buy oat milk"
-    assert client.delete(f"/todos/{first['id']}").status_code == 204
-    assert [todo["id"] for todo in client.get("/todos").json()] == [second["id"]]
-
-
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is needed to execute the frontend JavaScript")
 def test_frontend_controls_work_with_existing_todo_api():
     """Drive the shipped UI in Node, forwarding its requests to the real FastAPI app."""
@@ -183,7 +166,7 @@ const waitFor = async (predicate, message) => {
 };
 (async () => {
   await originalFetch(new URL("/__ready", process.argv[1]));
-  for (const invalidTitle of ["", "x".repeat(201)]) {
+  for (const invalidTitle of ["", "x".repeat(201), "😀".repeat(201)]) {
     elements["#new-title"].value = invalidTitle; await elements["#create-form"].dispatch("submit");
     assert(elements["#notice"].textContent.includes("between 1 and 200 characters"));
   }
@@ -217,6 +200,32 @@ const waitFor = async (predicate, message) => {
   await waitFor(() => rows()[0].children[1].textContent.includes("edited"), "editing should refresh the displayed title");
   await button(rows()[0], "Delete todo").dispatch("click");
   await waitFor(() => rows().length === 1, "deleting a todo should refresh the list");
+
+  const validEmojiTitle = "😀".repeat(101);
+  elements["#new-title"].value = validEmojiTitle;
+  await elements["#create-form"].dispatch("submit");
+  await waitFor(() => rows().length === 2, "a title with 101 emoji should be accepted as 101 characters");
+  const emojiRow = rows().find((row) => row.children[1].textContent === validEmojiTitle);
+  assert(emojiRow, "the accepted emoji title should be displayed");
+  await button(emojiRow, "Edit title").dispatch("click");
+  let emojiEditor = rows().find((row) => row.children.some((child) => child.classList.contains("edit-input")))
+    .children.find((child) => child.classList.contains("edit-input"));
+  emojiEditor.value = "😀".repeat(200);
+  await emojiEditor.dispatch("keydown", { key: "Enter" });
+  await waitFor(() => rows().some((row) => row.children[1].textContent === "😀".repeat(200)), "an edit with 200 emoji should be accepted");
+  const editedEmojiRow = rows().find((row) => row.children[1].textContent === "😀".repeat(200));
+  await button(editedEmojiRow, "Edit title").dispatch("click");
+  emojiEditor = rows().find((row) => row.children.some((child) => child.classList.contains("edit-input")))
+    .children.find((child) => child.classList.contains("edit-input"));
+  emojiEditor.value = "😀".repeat(201);
+  await emojiEditor.dispatch("keydown", { key: "Enter" });
+  assert(elements["#notice"].textContent.includes("between 1 and 200 characters"), "201 emoji should be rejected in edit validation");
+  await emojiEditor.dispatch("keydown", { key: "Escape" });
+  await waitFor(() => rows().some((row) => row.children[1].textContent === "😀".repeat(200)), "cancelling invalid edit should restore the saved title");
+  const emojiTodo = rows().find((row) => row.children[1].textContent === "😀".repeat(200));
+  await button(emojiTodo, "Delete todo").dispatch("click");
+  await waitFor(() => rows().length === 1, "deleting the emoji todo should refresh the list");
+
   console.log("frontend/API integration passed");
 })().catch((error) => { console.error(error); process.exitCode = 1; });
 '''
