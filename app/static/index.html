@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f7f3">
+    <title>Daymark — your todos, in focus</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <main class="layout">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Daymark home"><span class="brand-mark">D</span> daymark</a>
+        <span class="top-note"><span class="online-dot"></span> A little progress adds up</span>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">YOUR SPACE, YOUR PACE</p>
+        <h1 id="page-title">Make room for<br><span>what matters.</span></h1>
+        <p class="intro-copy">A clear mind starts with a simple list. What would you like to get done?</p>
+      </section>
+
+      <section class="composer" aria-label="Create a todo">
+        <form id="create-form" novalidate>
+          <label class="sr-only" for="new-title">New todo title</label>
+          <input id="new-title" name="title" type="text" minlength="1" placeholder="e.g. Plan a weekend hike" autocomplete="off" required>
+          <button class="add-button" type="submit"><span aria-hidden="true">＋</span> Add task</button>
+        </form>
+        <p class="composer-hint">Keep it simple. You can always edit it later.</p>
+      </section>
+
+      <section class="board" aria-labelledby="list-heading">
+        <div class="board-heading">
+          <div>
+            <p class="eyebrow">THE CHECKLIST</p>
+            <h2 id="list-heading">Your todos <span id="todo-count" class="count-badge">0</span></h2>
+          </div>
+          <label class="sort-control" for="sort-select">Sort
+            <select id="sort-select" aria-label="Sort todos">
+              <option value="created">Recently added</option>
+              <option value="title">Title A–Z</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="filters">
+          <div class="filter-tabs" role="group" aria-label="Filter by completion status">
+            <button class="filter-tab active" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="filter-tab" type="button" data-filter="false" aria-pressed="false">To do</button>
+            <button class="filter-tab" type="button" data-filter="true" aria-pressed="false">Completed</button>
+          </div>
+          <label class="search-box">
+            <span class="sr-only">Search todo titles</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
+            <input id="search-input" type="search" maxlength="200" placeholder="Search tasks…">
+          </label>
+        </div>
+
+        <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+        <div id="todo-list" class="todo-list" aria-live="polite" aria-busy="false"></div>
+      </section>
+      <footer>One task at a time. You’ve got this.</footer>
+    </main>
+  </body>
+</html>

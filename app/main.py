@@ -1,8 +1,11 @@
 """A small in-memory todo API used as the playground for the agent team."""
 
+from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query, status
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StrictBool, model_validator
 
 app = FastAPI(title="Todo API", version="0.1.0")
@@ -101,3 +104,14 @@ def update_todo(todo_id: int, body: TodoUpdate) -> Todo:
 def delete_todo(todo_id: int) -> None:
     if _todos.pop(todo_id, None) is None:
         raise HTTPException(status_code=404, detail="Todo not found")
+
+
+_STATIC_DIR = Path(__file__).parent / "static"
+
+
+@app.get("/", include_in_schema=False)
+def frontend() -> FileResponse:
+    return FileResponse(_STATIC_DIR / "index.html")
+
+
+app.mount("/static", StaticFiles(directory=_STATIC_DIR), name="static")
