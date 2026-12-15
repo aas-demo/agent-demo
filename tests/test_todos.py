@@ -55,6 +55,16 @@ def test_count_todos_only_includes_incomplete_todos():
     assert response.json() == {"count": 2}
 
 
+def test_count_todos_decreases_when_todo_is_marked_done():
+    todo = client.post("/todos", json={"title": "Buy milk"}).json()
+    assert client.get("/todos/count").json() == {"count": 1}
+
+    response = client.patch(f"/todos/{todo['id']}", json={"done": True})
+
+    assert response.status_code == 200
+    assert client.get("/todos/count").json() == {"count": 0}
+
+
 def test_list_todos_searches_title_case_insensitively():
     matching = client.post("/todos", json={"title": "Buy MILK"}).json()
     client.post("/todos", json={"title": "Read a book"})
