@@ -67,6 +67,11 @@ def list_todos(
     return todos
 
 
+@app.get("/todos/count")
+def count_incomplete_todos() -> dict[str, int]:
+    return {"count": sum(todo.done is False for todo in _todos.values())}
+
+
 @app.post("/todos", status_code=status.HTTP_201_CREATED)
 def create_todo(body: TodoIn) -> Todo:
     global _next_id

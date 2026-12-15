@@ -36,6 +36,25 @@ def test_list_todos_can_filter_by_done_status():
     assert client.get("/todos?done=false").json() == [unfinished]
 
 
+def test_count_todos_returns_zero_when_no_incomplete_todos():
+    response = client.get("/todos/count")
+
+    assert response.status_code == 200
+    assert response.json() == {"count": 0}
+
+
+def test_count_todos_only_includes_incomplete_todos():
+    client.post("/todos", json={"title": "Buy milk"})
+    finished = client.post("/todos", json={"title": "Read book"}).json()
+    client.patch(f"/todos/{finished['id']}", json={"done": True})
+    client.post("/todos", json={"title": "Walk dog"})
+
+    response = client.get("/todos/count")
+
+    assert response.status_code == 200
+    assert response.json() == {"count": 2}
+
+
 def test_list_todos_searches_title_case_insensitively():
     matching = client.post("/todos", json={"title": "Buy MILK"}).json()
     client.post("/todos", json={"title": "Read a book"})
