@@ -92,3 +92,44 @@ footer { padding: 25px 0 34px; color: #a1aaa4; text-align: center; font-size: 11
   .icon-button { width: 28px; height: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* A deliberately temporary theme: the choice resets when the page is reloaded. */
+body[data-theme="christmas"] {
+  --ink: #203b31;
+  --muted: #697d70;
+  --green: #a52d36;
+  --green-dark: #81232b;
+  --line: #e4d7c8;
+  --paper: #fffaf0;
+  --bg: #e9f0e6;
+  --shadow: 0 18px 55px rgba(44, 72, 48, .13);
+  background-image: radial-gradient(circle at 12% 9%, rgba(255,255,255,.85) 0 2px, transparent 3px), radial-gradient(circle at 83% 14%, rgba(255,255,255,.8) 0 2px, transparent 3px);
+  background-size: 56px 56px, 73px 73px;
+}
+body[data-theme="christmas"] .topbar { border-color: #c9d8c7; }
+body[data-theme="christmas"] .brand-mark { background: #236449; }
+body[data-theme="christmas"] .online-dot { background: #b93640; box-shadow: 0 0 0 3px #f2deda; }
+body[data-theme="christmas"] .intro-copy { color: #60756b; }
+body[data-theme="christmas"] .composer,
+body[data-theme="christmas"] .board { border-color: #e2d5c5; }
+body[data-theme="christmas"] #create-form input,
+body[data-theme="christmas"] .sort-control select { color: var(--ink); background: #fffdf8; border-color: #e5dbce; }
+body[data-theme="christmas"] .count-badge { background: #e5efe5; }
+body[data-theme="christmas"] .filters,
+body[data-theme="christmas"] .todo-item { border-color: #ece2d7; }
+body[data-theme="christmas"] .filter-tabs { background: #f0eadf; }
+body[data-theme="christmas"] .filter-tab.active { background: #fffaf0; }
+body[data-theme="christmas"] .search-box { background: #fffdf8; }
+body[data-theme="christmas"] .todo-title { color: #35483f; }
+body[data-theme="christmas"] .todo-item.is-done .todo-title { color: #8e9a8e; }
+body[data-theme="christmas"] .icon-button:hover { background: #e9f1e8; }
+body[data-theme="christmas"] .empty-icon { background: #e5efe5; }
+body[data-theme="christmas"] footer { color: #738575; }
+.topbar-actions { display: flex; align-items: center; gap: 18px; }
+.theme-toggle { min-height: 36px; padding: 0 11px; border: 1px solid #dce5dd; border-radius: 8px; color: var(--green-dark); background: var(--paper); font-size: 11px; font-weight: 700; }
+.theme-toggle:hover, .theme-toggle:focus-visible { border-color: var(--green); box-shadow: 0 0 0 3px rgba(35, 116, 90, .12); }
+body[data-theme="christmas"] .theme-toggle { color: #81232b; border-color: #e3c6ba; background: #fff5e9; }
+@media (max-width: 560px) {
+  .topbar-actions { gap: 7px; }
+  .theme-toggle { min-height: 34px; padding: 0 8px; font-size: 10px; }
+}
