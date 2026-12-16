@@ -5,10 +5,21 @@ const count = document.querySelector("#todo-count");
 const searchInput = document.querySelector("#search-input");
 const sortSelect = document.querySelector("#sort-select");
 const notice = document.querySelector("#notice");
+const themeToggle = document.querySelector("#theme-toggle");
 let activeFilter = "all";
 let todos = [];
 let searchTimer;
 let loadGeneration = 0;
+
+function setChristmasTheme(enabled) {
+  document.body.dataset.theme = enabled ? "christmas" : "";
+  themeToggle.setAttribute("aria-pressed", String(enabled));
+  themeToggle.textContent = `🎄 Christmas theme: ${enabled ? "on" : "off"}`;
+}
+
+themeToggle?.addEventListener("click", () => {
+  setChristmasTheme(themeToggle.getAttribute("aria-pressed") !== "true");
+});
 
 function showError(message) {
   notice.classList.remove("detail-notice");
