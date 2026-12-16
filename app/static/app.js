@@ -17,7 +17,7 @@ function setChristmasTheme(enabled) {
   themeToggle.textContent = `🎄 Christmas theme: ${enabled ? "on" : "off"}`;
 }
 
-themeToggle.addEventListener("click", () => {
+themeToggle?.addEventListener("click", () => {
   setChristmasTheme(themeToggle.getAttribute("aria-pressed") !== "true");
 });
 
