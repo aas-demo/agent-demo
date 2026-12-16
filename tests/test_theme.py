@@ -3,11 +3,24 @@ import shutil
 import subprocess
 
 import pytest
+from fastapi.testclient import TestClient
+
+from app import main
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is needed to execute the frontend JavaScript")
 def test_christmas_theme_toggle_turns_on_and_off():
-    app_script = Path(__file__).parents[1] / "app" / "static" / "app.js"
+    client = TestClient(main.app)
+    page = client.get("/")
+    assert page.status_code == 200
+    assert 'id="theme-toggle"' in page.text
+    assert 'aria-pressed="false"' in page.text
+
+    app_script = client.get("/static/app.js").text
+    styles = client.get("/static/styles.css").text
+    assert 'body[data-theme="christmas"]' in styles
+    assert "@media (max-width: 560px)" in styles
+
     harness = r'''const vm = require("vm");
 const assert = require("assert");
 class Element {
@@ -29,7 +42,6 @@ class Element {
   addEventListener(type, callback) { (this.listeners[type] ||= []).push(callback); }
   setAttribute(name, value) { this.attributes[name] = String(value); }
   getAttribute(name) { return this.attributes[name]; }
-  setAttribute() {}
   replaceChildren(...children) { this.children = children; }
   append(...children) { this.children.push(...children); }
 }
@@ -61,7 +73,7 @@ vm.runInThisContext(require("fs").readFileSync(0, "utf8"), { filename: "app.js" 
 '''
     result = subprocess.run(
         [shutil.which("node"), "-e", harness],
-        input=app_script.read_text(),
+        input=app_script,
         text=True,
         capture_output=True,
         check=False,
