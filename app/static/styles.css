@@ -131,7 +131,7 @@ body[data-theme="christmas"] footer { color: #738575; }
 body[data-theme="christmas"] .theme-toggle { color: #81232b; border-color: #e3c6ba; background: #fff5e9; }
 @media (max-width: 560px) {
   .topbar { height: auto; min-height: 68px; flex-wrap: wrap; gap: 10px; padding: 12px 0; }
-  .topbar-actions { width: 100%; justify-content: space-between; gap: 8px; }
+  .topbar-actions { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
   .theme-toggle { min-height: 34px; padding: 0 8px; font-size: 10px; }
   .top-note { white-space: nowrap; }
 }
